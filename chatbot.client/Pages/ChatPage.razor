@@ -1,0 +1,45 @@
+@page "/chat"
+@using Services
+@inject ChatClientService ChatClient
+
+<h3>AI Chatbot</h3>
+
+<div class="chat-window">
+    @foreach (var msg in messages)
+    {
+        <div class="msg @(msg.Role)">
+            <strong>@msg.Role:</strong> @msg.Text
+        </div>
+    }
+</div>
+
+<input @bind="input" @bind:event="oninput" placeholder="Type a message..." class="input-box" />
+<button @onclick="SendMessage">Send</button>
+
+@code {
+    private string input = "";
+    private List<ChatMessage> messages = new();
+
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(input)) return;
+
+        messages.Add(new ChatMessage("You", input));
+        var userText = input;
+        input = "";
+
+        var reply = await ChatClient.SendMessage(userText);
+
+        messages.Add(new ChatMessage("Bot", reply));
+    }
+
+    public class ChatMessage
+    {
+        public string Role { get; set; }
+        public string Text { get; set; }
+        public ChatMessage(string role, string text)
+        {
+            Role = role; Text = text;
+        }
+    }
+}

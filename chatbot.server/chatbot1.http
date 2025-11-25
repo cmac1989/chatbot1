@@ -1,0 +1,6 @@
+@chatbot1_HostAddress = http://localhost:5122
+
+GET {{chatbot1_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
